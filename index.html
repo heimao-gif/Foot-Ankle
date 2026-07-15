@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>발·발목 기능 및 만성 발목 불안정성 평가</title>
+<style>
+/* ============================================================
+   발·발목 기능 및 만성 발목 불안정성 평가
+   FAAM-ADL + CAIT-K  단일 HTML 프로그램
+   ============================================================ */
+:root{
+  --navy:#1f3a5f;
+  --navy-dark:#16293f;
+  --navy-light:#e8eef6;
+  --bg:#f6f7f9;
+  --card:#ffffff;
+  --line:#d8dee6;
+  --text:#22303f;
+  --muted:#5b6b7c;
+  --ok:#1c6b48;
+  --ok-bg:#e6f4ec;
+  --warn:#8a5a00;
+  --warn-bg:#fdf3e0;
+  --alert:#9c3535;
+  --alert-bg:#fbeaea;
+  --focus:#0b5fff;
+  --radius:12px;
+}
+*{box-sizing:border-box;}
+html{font-size:16px;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.55;
+  -webkit-text-size-adjust:100%;
+}
+header.app-header{
+  background:var(--navy);
+  color:#fff;
+  padding:20px 16px 16px;
+}
+header.app-header h1{
+  margin:0 auto;
+  max-width:960px;
+  font-size:1.25rem;
+  font-weight:700;
+  letter-spacing:-0.01em;
+}
+header.app-header p{
+  margin:6px auto 0;
+  max-width:960px;
+  font-size:0.85rem;
+  color:#cdd9ea;
+}
+main{max-width:960px;margin:0 auto;padding:16px 16px 64px;}
+
+/* ---- 진행 표시줄 ---- */
+.progress{
+  display:flex;gap:6px;margin:16px 0 20px;list-style:none;padding:0;
+}
+.progress li{
+  flex:1;text-align:center;font-size:0.8rem;color:var(--muted);
+  padding:8px 4px;border-radius:8px;background:#e7ebf0;border:1px solid var(--line);
+}
+.progress li[aria-current="step"]{
+  background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700;
+}
+.progress li.done{background:var(--navy-light);color:var(--navy);border-color:#b9c9de;}
+.progress .step-num{display:block;font-size:0.72rem;opacity:0.85;}
+
+/* ---- 카드 ---- */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px;
+  margin-bottom:16px;
+}
+.card h2{
+  margin:0 0 4px;font-size:1.05rem;color:var(--navy);
+}
+.card h3{margin:18px 0 8px;font-size:0.95rem;color:var(--navy);}
+.card .sub{margin:0 0 14px;font-size:0.85rem;color:var(--muted);}
+.notice{
+  background:var(--navy-light);border:1px solid #c3d2e6;border-radius:8px;
+  padding:10px 12px;font-size:0.85rem;color:var(--navy-dark);margin:10px 0;
+}
+
+/* ---- 폼 요소 ---- */
+label{font-size:0.9rem;}
+.field{margin-bottom:14px;}
+.field > label, .field > .field-label{display:block;font-weight:600;margin-bottom:4px;font-size:0.9rem;}
+.field .opt-note{font-weight:400;color:var(--muted);font-size:0.8rem;}
+input[type="text"],input[type="number"],input[type="date"],select{
+  width:100%;max-width:340px;padding:9px 10px;border:1px solid var(--line);
+  border-radius:8px;font-size:0.95rem;background:#fff;color:var(--text);
+}
+input:focus-visible,select:focus-visible,button:focus-visible,
+input[type="radio"]:focus-visible,input[type="checkbox"]:focus-visible,
+input[type="range"]:focus-visible{
+  outline:3px solid var(--focus);outline-offset:2px;
+}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px;}
+legend{font-weight:600;font-size:0.9rem;padding:0 6px;color:var(--text);}
+.radio-row{display:flex;flex-wrap:wrap;gap:6px 14px;}
+.radio-row label,.check-row label{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 10px;
+  border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#fff;
+  min-height:44px;font-size:0.88rem;
+}
+.radio-row label:has(input:checked),.check-row label:has(input:checked){
+  background:var(--navy-light);border-color:var(--navy);font-weight:600;
+}
+.check-row{display:flex;flex-wrap:wrap;gap:6px 10px;}
+input[type="radio"],input[type="checkbox"]{width:18px;height:18px;accent-color:var(--navy);margin:0;flex:none;}
+
+/* ---- FAAM 문항 ---- */
+.faam-item{margin-bottom:10px;}
+.faam-item legend{color:var(--navy-dark);}
+.status-bar{
+  position:sticky;top:0;z-index:5;background:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.85rem;
+  display:flex;flex-wrap:wrap;gap:6px 18px;
+}
+.status-bar strong{color:var(--navy);}
+
+/* ---- CAIT 문항 ---- */
+.cait-table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+.cait-table th,.cait-table td{border-bottom:1px solid #eef1f5;padding:8px 6px;text-align:left;vertical-align:middle;}
+.cait-table th{font-size:0.8rem;color:var(--muted);font-weight:600;}
+.cait-table td.side-cell{text-align:center;width:64px;}
+.cait-table td.side-cell label{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;cursor:pointer;border-radius:8px;
+}
+.cait-table td.side-cell label:has(input:checked){background:var(--navy-light);}
+.side-hidden{display:none !important;}
+
+/* ---- 슬라이더 ---- */
+.slider-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:520px;}
+.slider-wrap input[type="range"]{flex:1;min-width:180px;accent-color:var(--navy);height:32px;}
+.slider-wrap input[type="number"]{width:90px;max-width:90px;}
+
+/* ---- 버튼 ---- */
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+button{
+  font-family:inherit;font-size:0.92rem;padding:11px 18px;border-radius:9px;
+  border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;min-height:44px;
+}
+button.primary{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700;}
+button.primary:hover{background:var(--navy-dark);}
+button.danger{color:var(--alert);border-color:#e2b8b8;}
+button:hover{background:#f0f3f7;}
+button.primary:hover{background:var(--navy-dark);}
+
+/* ---- 결과 ---- */
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;font-size:0.9rem;margin:10px 0;}
+.result-grid dt{color:var(--muted);}
+.result-grid dd{margin:0;font-weight:700;text-align:right;}
+.result-grid dt,.result-grid dd{padding:4px 0;border-bottom:1px dashed #e5e9ee;}
+.big-score{font-size:1.8rem;font-weight:800;color:var(--navy);margin:4px 0;}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;border-radius:999px;
+  padding:5px 12px;font-size:0.85rem;font-weight:700;border:1px solid transparent;
+}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:#bcdccb;}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border-color:#ecd9ae;}
+.badge.alert{background:var(--alert-bg);color:var(--alert);border-color:#e7c2c2;}
+.badge.neutral{background:#eef1f5;color:var(--muted);border-color:var(--line);}
+
+/* ---- 게이지 ---- */
+.gauge{margin:12px 0 4px;}
+.gauge .gauge-label{display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-top:3px;}
+.gauge .track{
+  position:relative;height:22px;background:#e7ebf0;border-radius:999px;overflow:visible;border:1px solid var(--line);
+}
+.gauge .fill{
+  position:absolute;left:0;top:0;bottom:0;background:var(--navy);border-radius:999px;
+  min-width:4px;transition:width .3s ease;
+}
+.gauge .cut-line{
+  position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dashed var(--alert);
+}
+.gauge .cut-tag{
+  position:absolute;top:-24px;transform:translateX(-50%);font-size:0.72rem;color:var(--alert);white-space:nowrap;
+}
+.gauge .value-tag{
+  position:absolute;top:50%;transform:translateY(-50%);left:8px;color:#fff;font-size:0.78rem;font-weight:700;
+}
+.interp{font-size:0.88rem;margin:10px 0 0;}
+.footnote{
+  font-size:0.82rem;color:var(--muted);border-top:1px solid var(--line);margin-top:14px;padding-top:10px;
+}
+.disclaimer{
+  background:#fff;border:1px solid var(--line);border-left:5px solid var(--navy);
+  border-radius:10px;padding:14px 16px;font-size:0.86rem;margin-top:8px;
+}
+.err-msg{color:var(--alert);font-weight:700;font-size:0.9rem;}
+#live-region{
+  min-height:1.4em;font-size:0.9rem;color:var(--alert);font-weight:700;margin:8px 0;
+}
+.hidden{display:none !important;}
+.print-only{display:none;}
+.info-line{font-size:0.88rem;color:var(--muted);margin:0 0 10px;}
+.info-line b{color:var(--text);}
+
+/* ---- 모바일 ---- */
+@media (max-width:640px){
+  .result-grid{grid-template-columns:1fr;}
+  .result-grid dd{text-align:left;padding-left:4px;}
+  .radio-row{flex-direction:column;align-items:stretch;}
+  .radio-row label{width:100%;}
+  .progress li{font-size:0.68rem;padding:6px 2px;}
+  .cait-table th:first-child,.cait-table td:first-child{font-size:0.84rem;}
+}
+
+/* ---- 인쇄 ---- */
+@media print{
+  body{background:#fff;color:#000;}
+  header.app-header{background:#fff;color:#000;border-bottom:2px solid #000;padding:0 0 8px;}
+  header.app-header p{color:#333;}
+  .no-print,.progress,.btn-row,#live-region{display:none !important;}
+  .print-only{display:block;}
+  main{max-width:100%;padding:0;}
+  .card{border:1px solid #999;break-inside:avoid;page-break-inside:avoid;margin-bottom:10px;padding:12px;}
+  .gauge .fill{background:#444;}
+  section.step{display:block !important;}
+  section.step:not(#step-4){display:none !important;}
+  .big-score{font-size:1.3rem;}
+  @page{size:A4 portrait;margin:14mm;}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <h1>발·발목 기능 및 만성 발목 불안정성 평가</h1>
+  <p>FAAM-ADL: 발·발목 기능 설문지 – 일상생활활동 · CAIT-K: Cumberland 발목 불안정성 평가 – 한국어판</p>
+</header>
+
+<main>
+  <ol class="progress" id="progress-bar">
+    <li data-step="1"><span class="step-num">1단계</span>기본정보</li>
+    <li data-step="2"><span class="step-num">2단계</span>FAAM-ADL</li>
+    <li data-step="3"><span class="step-num">3단계</span>CAIT-K</li>
+    <li data-step="4"><span class="step-num">4단계</span>결과</li>
+  </ol>
+
+  <div id="live-region" role="status" aria-live="polite"></div>
+
+  <!-- ================= 1단계: 기본정보 ================= -->
+  <section class="step" id="step-1">
+    <div class="card">
+      <h2>1단계. 기본정보</h2>
+      <p class="sub">모든 항목은 선택 입력입니다. 개인정보를 입력하지 않아도 설문을 진행할 수 있습니다. 입력한 내용은 외부로 전송되지 않으며 이 브라우저 화면 안에서만 사용됩니다.</p>
+
+      <div class="field">
+        <label for="subj-id">대상자 ID 또는 이름 <span class="opt-note">(선택)</span></label>
+        <input type="text" id="subj-id" autocomplete="off" placeholder="예: S001">
+      </div>
+      <div class="field">
+        <label for="eval-date">평가일</label>
+        <input type="date" id="eval-date">
+      </div>
+      <div class="field">
+        <label for="evaluator">평가자 <span class="opt-note">(선택)</span></label>
+        <input type="text" id="evaluator" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="gender">성별 <span class="opt-note">(선택)</span></label>
+        <select id="gender">
+          <option value="">선택 안 함</option>
+          <option value="남성">남성</option>
+          <option value="여성">여성</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="age">연령 <span class="opt-note">(선택, 숫자)</span></label>
+        <input type="number" id="age" min="0" max="120" step="1" inputmode="numeric">
+      </div>
+
+      <fieldset>
+        <legend>주로 불편한 발목 <span class="opt-note">(선택)</span></legend>
+        <div class="radio-row" id="affected-ankle">
+          <label><input type="radio" name="affected" value="없음" checked>없음</label>
+          <label><input type="radio" name="affected" value="좌측">좌측</label>
+          <label><input type="radio" name="affected" value="우측">우측</label>
+          <label><input type="radio" name="affected" value="양측">양측</label>
+        </div>
+      </fieldset>
+
+      <div class="btn-row no-print">
+        <button type="button" class="primary" data-goto="2">다음 단계</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2단계: FAAM-ADL ================= -->
+  <section class="step hidden" id="step-2">
+    <div class="card">
+      <h2>2단계. FAAM-ADL <span class="opt-note">발·발목 기능 설문지 – 일상생활활동</span></h2>
+      <p class="sub">아래 각 문항을 읽고 지난 1주일 동안 귀하의 상태를 가장 잘 나타내는 응답을 선택해 주십시오. 해당 활동이 발이나 발목이 아닌 다른 이유로 제한되는 경우에는 ‘해당 없음’을 선택하십시오.</p>
+
+      <div class="status-bar" id="faam-status" aria-live="polite">
+        <span>응답 완료: <strong id="faam-answered">0</strong> / 21문항</span>
+        <span>해당 없음: <strong id="faam-na">0</strong>문항</span>
+        <span>미응답: <strong id="faam-missing">21</strong>문항</span>
+      </div>
+
+      <div id="faam-items"></div>
+
+      <h3>부가정보 – 약물 복용 <span class="opt-note">(복수 선택 가능, FAAM 점수에는 포함되지 않습니다)</span></h3>
+      <fieldset>
+        <legend>다음 항목의 약물 중 현재 복용 중인 약물이 있습니까?</legend>
+        <div class="check-row" id="med-list"></div>
+      </fieldset>
+
+      <h3>부가정보 – 주관적 일상생활 기능 수준 <span class="opt-note">(선택 입력, FAAM 산출점수에 포함되지 않습니다)</span></h3>
+      <div class="field">
+        <label for="subjective-range" id="subjective-label">발과 발목의 이상 증상이나 통증이 발생하기 전의 일상생활 수준을 100%, 일상생활을 전혀 수행할 수 없는 상태를 0%라고 할 때, 현재 귀하의 일상생활 수준은 몇 %입니까?</label>
+        <div class="slider-wrap">
+          <input type="range" id="subjective-range" min="0" max="100" step="1" value="100" aria-labelledby="subjective-label">
+          <input type="number" id="subjective-num" min="0" max="100" step="1" inputmode="numeric" placeholder="미입력" aria-label="주관적 일상생활 기능 수준(%) 숫자 입력">
+          <span>%</span>
+        </div>
+        <p class="opt-note" id="subjective-hint">숫자 칸이 비어 있으면 ‘미입력’으로 처리됩니다.</p>
+      </div>
+
+      <div class="btn-row no-print">
+        <button type="button" data-goto="1">이전 단계</button>
+        <button type="button" class="primary" data-goto="3">다음 단계</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3단계: CAIT-K ================= -->
+  <section class="step hidden" id="step-3">
+    <div class="card">
+      <h2>3단계. CAIT-K <span class="opt-note">Cumberland 발목 불안정성 평가 – 한국어판</span></h2>
+      <p class="sub">다음 각 문항을 읽고 귀하의 발목 상태를 가장 잘 설명하는 것을 발목별로 각각 하나씩 선택해 주십시오. 점수가 낮을수록 주관적으로 경험하는 발목 불안정성이 큰 것으로 해석합니다.</p>
+
+      <fieldset class="no-print">
+        <legend>평가할 발목 선택</legend>
+        <div class="radio-row">
+          <label><input type="radio" name="cait-mode" value="both" checked>양측 모두 평가</label>
+          <label><input type="radio" name="cait-mode" value="left">좌측만 평가</label>
+          <label><input type="radio" name="cait-mode" value="right">우측만 평가</label>
+        </div>
+      </fieldset>
+
+      <div class="status-bar" id="cait-status" aria-live="polite">
+        <span id="cait-status-left">좌측: <strong>0</strong> / 9문항 완료</span>
+        <span id="cait-status-right">우측: <strong>0</strong> / 9문항 완료</span>
+      </div>
+
+      <div id="cait-items"></div>
+
+      <div class="btn-row no-print">
+        <button type="button" data-goto="2">이전 단계</button>
+        <button type="button" class="primary" id="btn-calc">점수 계산</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4단계: 결과 ================= -->
+  <section class="step hidden" id="step-4">
+    <div class="print-only card">
+      <h2>발·발목 기능 및 만성 발목 불안정성 평가 – 결과 보고서</h2>
+    </div>
+
+    <div class="card">
+      <h2>4단계. 결과</h2>
+      <p class="info-line" id="result-basic-info"></p>
+      <p class="sub no-print">응답을 수정한 경우 결과 화면에 들어올 때마다 최신 응답 기준으로 자동 재계산됩니다.</p>
+
+      <fieldset class="no-print">
+        <legend>CAIT-K 선별기준 선택</legend>
+        <div class="radio-row">
+          <label><input type="radio" name="cutoff-mode" value="recal" checked>재보정 기준: 25점 이하</label>
+          <label><input type="radio" name="cutoff-mode" value="orig">원 개발연구 기준: 27점 이하</label>
+        </div>
+        <p class="opt-note">기준을 변경하면 아래 CAIT-K 해석이 즉시 갱신됩니다.</p>
+      </fieldset>
+      <p class="print-only" id="print-cutoff-line"></p>
+    </div>
+
+    <!-- 카드 1 -->
+    <div class="card" id="card-faam">
+      <h2>카드 1. FAAM-ADL 결과</h2>
+      <div id="faam-result-body"></div>
+    </div>
+
+    <!-- 카드 2 -->
+    <div class="card" id="card-cait-left">
+      <h2>카드 2. 좌측 CAIT-K 결과</h2>
+      <div id="cait-left-body"></div>
+    </div>
+
+    <!-- 카드 3 -->
+    <div class="card" id="card-cait-right">
+      <h2>카드 3. 우측 CAIT-K 결과</h2>
+      <div id="cait-right-body"></div>
+    </div>
+
+    <!-- 카드 4 -->
+    <div class="card" id="card-compare">
+      <h2>카드 4. 양측 비교</h2>
+      <div id="compare-body"></div>
+    </div>
+
+    <!-- 카드 5 -->
+    <div class="card" id="card-summary">
+      <h2>카드 5. 종합 안내</h2>
+      <p class="interp">FAAM-ADL 점수와 CAIT-K 점수는 서로 다른 특성을 평가하는 별개의 지표입니다. FAAM-ADL은 일상생활에서의 발·발목 <b>기능 수준</b>을 백분율로 나타내고, CAIT-K는 발목별 <b>주관적 불안정성</b>을 0–30점으로 나타냅니다. 두 점수는 합산하거나 하나의 종합점수로 만들지 않으며, 각각 별도로 해석해야 합니다.</p>
+      <p class="interp">두 도구는 모두 <b>자가보고식 선별 및 기능평가 도구</b>이며, 질환이나 손상을 확진하는 진단도구가 아닙니다.</p>
+      <p class="interp">통증, 반복적인 접질림, 부종, 불안정감 또는 기능저하가 지속되는 경우 의료전문가의 평가를 받으시기를 권고합니다.</p>
+      <div class="disclaimer">
+        본 결과는 설문 응답을 기반으로 산출된 기능평가 및 선별 결과입니다. 단독으로 질환이나 손상의 유무를 확진하거나 치료방침을 결정하는 용도로 사용할 수 없습니다. 반복적인 발목 접질림, 통증, 부종, 불안정감 또는 일상생활 제한이 지속되는 경우 의료전문가의 평가를 받으십시오.
+      </div>
+    </div>
+
+    <div class="btn-row no-print">
+      <button type="button" data-goto="3">이전 단계</button>
+      <button type="button" id="btn-edit">응답 수정</button>
+      <button type="button" id="btn-print">결과 인쇄</button>
+      <button type="button" id="btn-csv">CSV 다운로드</button>
+      <button type="button" class="danger" id="btn-reset">전체 초기화</button>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ============================================================
+   점수 계산 상수
+   ============================================================ */
+const FAAM_MIN_VALID_ITEMS = 19;        // FAAM-ADL 점수 산출에 필요한 최소 유효 응답 문항 수
+const FAAM_ITEM_MAX = 4;                // FAAM 문항당 최고점
+const CAIT_RECALIBRATED_CUTOFF = 25;    // 재보정 선별기준: 25점 이하이면 기능적 발목 불안정성 가능성 있음
+const CAIT_ORIGINAL_CUTOFF = 27;        // 원 개발연구 기준: 27점 이하이면 기능적 발목 불안정성 가능성 있음
+const CAIT_MAX_TOTAL = 30;              // CAIT-K 총점 최고점
+
+/*
+ * [번역 확인 필요 문항]
+ * 첨부 PDF(한국어판)에는 문항 4가 "계단을 올라갈 때"로 작성되어 있으나,
+ * 원 CAIT(Hiller et al., 2006) 문항 4는 일반적으로 "계단을 내려갈 때(going DOWN the stairs)"의
+ * 불안정성을 묻는다. 어느 문구를 쓸지 연구책임자가 확정할 때까지 중립적 표현
+ * ("계단을 이용할 때")을 기본값으로 두었다. 아래 상수만 수정하면 화면 문구가 바뀐다.
+ */
+const CAIT_ITEM4_TEXT = "계단을 이용할 때 발목에 불안정한 느낌이";
+
+/* ============================================================
+   문항 데이터
+   ============================================================ */
+const faamItems = [
+  { id: 1,  text: "서기" },
+  { id: 2,  text: "평탄한 지면 걷기" },
+  { id: 3,  text: "맨발로 평탄한 지면 걷기" },
+  { id: 4,  text: "오르막길 걷기" },
+  { id: 5,  text: "내리막길 걷기" },
+  { id: 6,  text: "계단 올라가기" },
+  { id: 7,  text: "계단 내려가기" },
+  { id: 8,  text: "울퉁불퉁한 지면에서 걷기" },
+  { id: 9,  text: "도로 연석에서 오르내리기" },
+  { id: 10, text: "앉았다 일어서기" },
+  { id: 11, text: "발끝으로 서기" },
+  { id: 12, text: "걸음을 시작할 때 첫발을 떼는 순간" },
+  { id: 13, text: "5분 내외로 걷기" },
+  { id: 14, text: "10분 내외로 걷기" },
+  { id: 15, text: "15분 이상 걷기" },
+  { id: 16, text: "집안일" },
+  { id: 17, text: "일상생활" },
+  { id: 18, text: "샤워·목욕 등의 활동" },
+  { id: 19, text: "서거나 걷는 등 낮은 강도의 작업" },
+  { id: 20, text: "장바구니를 들고 이동하기 등의 높은 강도의 작업" },
+  { id: 21, text: "여가 활동" }
+];
+
+const faamOptions = [
+  { label: "어려움 없음", score: 4 },
+  { label: "약간 어려움", score: 3 },
+  { label: "보통 어려움", score: 2 },
+  { label: "많이 어려움", score: 1 },
+  { label: "활동 불가",   score: 0 },
+  { label: "해당 없음",   score: "na" }   // 점수 산출에서 제외
+];
+
+const medications = [
+  "없음", "당뇨 관련 약물", "관절염 관련 약물", "혈압 관련 약물", "심장질환 관련 약물",
+  "폐질환 관련 약물", "호르몬 대체요법", "고콜레스테롤혈증 관련 약물",
+  "류마티스관절염 관련 약물", "요통 관련 약물", "우울증 관련 약물", "기타"
+];
+
+/*
+ * CAIT-K 문항 및 점수.
+ * 문항 6: 첨부 PDF의 "조우로 점프"는 오탈자로 판단하여 "좌우로 점프"로 표시.
+ * 문항 8: 첨부 PDF의 "기존에 하던 운동을 즉시/종종 그만둔다" 표현은 원 CAIT 문항의
+ *         의미(접질림이 시작될 때 이를 멈출 수 있는 능력)와 다르므로 원 의미에 맞게 구성.
+ */
+const caitItems = [
+  { id: 1, text: "발목에 통증이", max: 5, options: [
+    { label: "전혀 없다", score: 5 },
+    { label: "운동 중에 발생한다", score: 4 },
+    { label: "울퉁불퉁한 지면에서 뛸 때 발생한다", score: 3 },
+    { label: "평평한 지면에서 뛸 때 발생한다", score: 2 },
+    { label: "울퉁불퉁한 지면에서 걸을 때 발생한다", score: 1 },
+    { label: "평평한 지면에서 걸을 때 발생한다", score: 0 }
+  ]},
+  { id: 2, text: "발목에 불안정한 느낌이", max: 4, options: [
+    { label: "전혀 없다", score: 4 },
+    { label: "가끔 운동 중에 느껴진다", score: 3 },
+    { label: "운동할 때마다 느껴진다", score: 2 },
+    { label: "일상생활을 할 때 가끔 느껴진다", score: 1 },
+    { label: "일상생활을 할 때 자주 느껴진다", score: 0 }
+  ]},
+  { id: 3, text: "갑작스럽게 이동 방향을 바꿀 때 발목에 불안정한 느낌이", max: 3, options: [
+    { label: "전혀 없다", score: 3 },
+    { label: "뛸 때 가끔 느껴진다", score: 2 },
+    { label: "뛸 때 자주 느껴진다", score: 1 },
+    { label: "걸을 때 느껴진다", score: 0 }
+  ]},
+  { id: 4, text: CAIT_ITEM4_TEXT, max: 3, options: [
+    { label: "전혀 없다", score: 3 },
+    { label: "빠르게 이동할 때 느껴진다", score: 2 },
+    { label: "가끔 느껴진다", score: 1 },
+    { label: "항상 느껴진다", score: 0 }
+  ]},
+  { id: 5, text: "한 발로 서 있을 때 발목에 불안정한 느낌이", max: 2, options: [
+    { label: "전혀 없다", score: 2 },
+    { label: "울퉁불퉁한 장소에 서 있을 때 느껴진다", score: 1 },
+    { label: "평평한 곳에 서 있을 때 느껴진다", score: 0 }
+  ]},
+  { id: 6, text: "발목에 불안정한 느낌이", max: 3, options: [
+    { label: "전혀 없다", score: 3 },
+    { label: "좌우로 점프할 때 느껴진다", score: 2 },
+    { label: "한자리에서 점프할 때 느껴진다", score: 1 },
+    { label: "점프할 때마다 느껴진다", score: 0 }
+  ]},
+  { id: 7, text: "발목에 불안정한 느낌이", max: 4, options: [
+    { label: "전혀 없다", score: 4 },
+    { label: "울퉁불퉁한 지면에서 뛸 때 느껴진다", score: 3 },
+    { label: "울퉁불퉁한 지면에서 가볍게 뛸 때 느껴진다", score: 2 },
+    { label: "울퉁불퉁한 지면에서 걸을 때 느껴진다", score: 1 },
+    { label: "평평한 지면에서 걸을 때 느껴진다", score: 0 }
+  ]},
+  { id: 8, text: "일반적으로 발목이 접질리기 시작할 때 이를 멈출 수 있는 정도는", max: 3, options: [
+    { label: "즉시 멈출 수 있다", score: 3 },
+    { label: "자주 멈출 수 있다", score: 2 },
+    { label: "가끔 멈출 수 있다", score: 1 },
+    { label: "전혀 멈출 수 없다", score: 0 },
+    { label: "발목을 접질린 적이 없다", score: 3 }
+  ]},
+  { id: 9, text: "일반적으로 발목을 접질린 후 정상 상태로 회복되는 데 걸리는 시간은", max: 3, options: [
+    { label: "거의 바로 회복된다", score: 3 },
+    { label: "하루 안에 회복된다", score: 2 },
+    { label: "1–2일 정도에 걸쳐 회복된다", score: 1 },
+    { label: "2일 이상 걸려 회복된다", score: 0 },
+    { label: "발목을 접질린 적이 없다", score: 3 }
+  ]}
+];
+
+/* CAIT-K 참고용 점수 구간 (의학적 중증도 진단이 아님) */
+const caitBands = [
+  { min: 28, max: 30, label: "안정 범위" },
+  { min: 25, max: 27, label: "경계 범위 또는 불안정성 가능" },
+  { min: 22, max: 24, label: "불안정성 가능성이 높음" },
+  { min: 0,  max: 21, label: "불안정성 가능성이 매우 높음" }
+];
+
+/* ============================================================
+   순수 계산 함수 (DOM 비의존 — 콘솔 테스트에서 그대로 사용)
+   ============================================================ */
+
+/**
+ * FAAM-ADL 계산.
+ * @param {Array<number|"na"|null>} responses 길이 21. 0–4 점수, "na"(해당 없음), null(미응답)
+ * @returns {object}
+ */
+function calculateFaam(responses) {
+  const valid = responses.filter(function (r) { return typeof r === "number"; });
+  const naCount = responses.filter(function (r) { return r === "na"; }).length;
+  const missingCount = responses.filter(function (r) { return r === null || r === undefined; }).length;
+  const validCount = valid.length;
+  const raw = valid.reduce(function (a, b) { return a + b; }, 0);
+  const maxPossible = validCount * FAAM_ITEM_MAX;
+  const ok = validCount >= FAAM_MIN_VALID_ITEMS;
+  const percent = ok && maxPossible > 0 ? (raw / maxPossible) * 100 : null;
+  return {
+    valid: ok,
+    validCount: validCount,
+    naCount: naCount,
+    missingCount: missingCount,
+    raw: raw,
+    maxPossible: maxPossible,
+    percent: percent === null ? null : Math.round(percent * 10) / 10,
+    limitationIndex: percent === null ? null : Math.round((100 - percent) * 10) / 10
+  };
+}
+
+/**
+ * CAIT-K 한쪽 발목 계산.
+ * @param {Array<number|null>} scores 길이 9. 문항별 점수 또는 null(미응답)
+ */
+function calculateCait(scores) {
+  const missing = scores.filter(function (s) { return s === null || s === undefined; }).length;
+  if (missing > 0) {
+    return { valid: false, missingCount: missing, total: null };
+  }
+  const total = scores.reduce(function (a, b) { return a + b; }, 0);
+  return { valid: true, missingCount: 0, total: total };
+}
+
+/**
+ * CAIT-K 선별기준 해석.
+ * @param {number} score 0–30
+ * @param {"recal"|"orig"} cutoffMode
+ */
+function interpretCait(score, cutoffMode) {
+  const cutoff = cutoffMode === "orig" ? CAIT_ORIGINAL_CUTOFF : CAIT_RECALIBRATED_CUTOFF;
+  const modeName = cutoffMode === "orig" ? "원 개발연구 기준" : "재보정 기준";
+  const positive = score <= cutoff; // "가능성 있음" 방향 (확진 아님)
+  let text;
+  if (cutoffMode === "orig") {
+    text = positive
+      ? "원 기준상 기능적 발목 불안정성 가능성이 있음"
+      : "원 기준상 기능적 발목 불안정성 가능성이 낮음";
+  } else {
+    text = positive
+      ? "기능적 발목 불안정성 가능성이 있어 추가 평가 권장"
+      : "CAIT-K 선별기준상 기능적 발목 불안정성 가능성이 낮음";
+  }
+  return { cutoff: cutoff, modeName: modeName, screenPositive: positive, text: text };
+}
+
+/** CAIT-K 참고용 점수 구간 라벨 */
+function caitBandLabel(score) {
+  for (let i = 0; i < caitBands.length; i++) {
+    if (score >= caitBands[i].min && score <= caitBands[i].max) return caitBands[i].label;
+  }
+  return "";
+}
+
+/**
+ * 양측 비교.
+ * @param {number|null} left  좌측 총점(없으면 null)
+ * @param {number|null} right 우측 총점(없으면 null)
+ */
+function compareAnkles(left, right) {
+  if (left === null || right === null) return { available: false };
+  const diff = Math.abs(left - right);
+  let lower = null;
+  if (left < right) lower = "좌측";
+  else if (right < left) lower = "우측";
+  return { available: true, left: left, right: right, diff: diff, lower: lower };
+}
+
+/* ============================================================
+   DOM 상태 읽기 / 검증
+   ============================================================ */
+function $(sel) { return document.querySelector(sel); }
+function $all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+/** FAAM 응답 배열 읽기: 0–4 | "na" | null */
+function getFaamResponses() {
+  return faamItems.map(function (item) {
+    const checked = document.querySelector('input[name="faam-' + item.id + '"]:checked');
+    if (!checked) return null;
+    return checked.value === "na" ? "na" : Number(checked.value);
+  });
+}
+
+/** FAAM 응답 문구 배열 */
+function getFaamResponseLabels() {
+  return faamItems.map(function (item) {
+    const checked = document.querySelector('input[name="faam-' + item.id + '"]:checked');
+    return checked ? checked.dataset.label : "";
+  });
+}
+
+/** CAIT 응답 점수 배열 읽기(side: "left"|"right"): number | null */
+function getCaitScores(side) {
+  return caitItems.map(function (item) {
+    const checked = document.querySelector('input[name="cait-' + side + '-' + item.id + '"]:checked');
+    return checked ? Number(checked.value) : null;
+  });
+}
+
+/** CAIT 응답 문구 배열 */
+function getCaitResponseLabels(side) {
+  return caitItems.map(function (item) {
+    const checked = document.querySelector('input[name="cait-' + side + '-' + item.id + '"]:checked');
+    return checked ? checked.dataset.label : "";
+  });
+}
+
+function getCaitMode() {
+  const el = document.querySelector('input[name="cait-mode"]:checked');
+  return el ? el.value : "both";
+}
+function getCutoffMode() {
+  const el = document.querySelector('input[name="cutoff-mode"]:checked');
+  return el ? el.value : "recal";
+}
+
+/** FAAM 유효성 검사 */
+function validateFaam() {
+  const res = calculateFaam(getFaamResponses());
+  return {
+    ok: res.valid,
+    message: res.valid ? "" : "유효한 FAAM-ADL 점수를 산출하려면 최소 19개 문항에 응답해야 합니다.",
+    result: res
+  };
+}
+
+/** CAIT 유효성 검사 */
+function validateCait(side) {
+  const res = calculateCait(getCaitScores(side));
+  return {
+    ok: res.valid,
+    message: res.valid ? "" : "CAIT-K 점수를 산출하려면 선택한 발목의 9개 문항에 모두 응답해야 합니다.",
+    result: res
+  };
+}
+
+/* ============================================================
+   렌더링
+   ============================================================ */
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function renderFaamItems() {
+  const wrap = $("#faam-items");
+  let html = "";
+  faamItems.forEach(function (item) {
+    html += '<fieldset class="faam-item"><legend>' + item.id + ". " + escapeHtml(item.text) + "</legend>";
+    html += '<div class="radio-row">';
+    faamOptions.forEach(function (opt, oi) {
+      const idAttr = "faam-" + item.id + "-" + oi;
+      html += '<label for="' + idAttr + '"><input type="radio" id="' + idAttr +
+        '" name="faam-' + item.id + '" value="' + opt.score + '" data-label="' + escapeHtml(opt.label) + '">' +
+        escapeHtml(opt.label) + "</label>";
+    });
+    html += "</div></fieldset>";
+  });
+  wrap.innerHTML = html;
+  wrap.addEventListener("change", updateFaamStatus);
+}
+
+function renderMedications() {
+  const wrap = $("#med-list");
+  let html = "";
+  medications.forEach(function (m, i) {
+    const idAttr = "med-" + i;
+    html += '<label for="' + idAttr + '"><input type="checkbox" id="' + idAttr +
+      '" name="medication" value="' + escapeHtml(m) + '">' + escapeHtml(m) + "</label>";
+  });
+  wrap.innerHTML = html;
+  wrap.addEventListener("change", function (e) {
+    if (e.target.name !== "medication") return;
+    const noneBox = wrap.querySelector('input[value="없음"]');
+    if (e.target.value === "없음" && e.target.checked) {
+      $all('#med-list input[name="medication"]').forEach(function (c) {
+        if (c.value !== "없음") c.checked = false;
+      });
+    } else if (e.target.value !== "없음" && e.target.checked && noneBox) {
+      noneBox.checked = false;
+    }
+  });
+}
+
+function renderCaitItems() {
+  const wrap = $("#cait-items");
+  let html = "";
+  caitItems.forEach(function (item) {
+    html += '<fieldset class="cait-item"><legend>' + item.id + ". " + escapeHtml(item.text) +
+      ' <span class="opt-note">(최고 ' + item.max + "점)</span></legend>";
+    html += '<table class="cait-table"><thead><tr><th scope="col">응답</th>' +
+      '<th scope="col" class="side-cell col-left">좌측</th>' +
+      '<th scope="col" class="side-cell col-right">우측</th></tr></thead><tbody>';
+    item.options.forEach(function (opt, oi) {
+      const lid = "cait-left-" + item.id + "-" + oi;
+      const rid = "cait-right-" + item.id + "-" + oi;
+      html += "<tr><td>" + escapeHtml(opt.label) + "</td>";
+      html += '<td class="side-cell col-left"><label for="' + lid + '">' +
+        '<input type="radio" id="' + lid + '" name="cait-left-' + item.id + '" value="' + opt.score +
+        '" data-label="' + escapeHtml(opt.label) + '" aria-label="좌측: ' + escapeHtml(opt.label) + '"></label></td>';
+      html += '<td class="side-cell col-right"><label for="' + rid + '">' +
+        '<input type="radio" id="' + rid + '" name="cait-right-' + item.id + '" value="' + opt.score +
+        '" data-label="' + escapeHtml(opt.label) + '" aria-label="우측: ' + escapeHtml(opt.label) + '"></label></td>';
+      html += "</tr>";
+    });
+    html += "</tbody></table></fieldset>";
+  });
+  wrap.innerHTML = html;
+  wrap.addEventListener("change", updateCaitStatus);
+}
+
+/* ---- 실시간 상태 ---- */
+function updateFaamStatus() {
+  const res = calculateFaam(getFaamResponses());
+  $("#faam-answered").textContent = res.validCount;
+  $("#faam-na").textContent = res.naCount;
+  $("#faam-missing").textContent = res.missingCount;
+}
+
+function updateCaitStatus() {
+  const mode = getCaitMode();
+  ["left", "right"].forEach(function (side) {
+    const done = getCaitScores(side).filter(function (s) { return s !== null; }).length;
+    const el = $("#cait-status-" + side);
+    el.innerHTML = (side === "left" ? "좌측" : "우측") + ": <strong>" + done + "</strong> / 9문항 완료";
+  });
+  $("#cait-status-left").classList.toggle("hidden", mode === "right");
+  $("#cait-status-right").classList.toggle("hidden", mode === "left");
+}
+
+function applyCaitMode() {
+  const mode = getCaitMode();
+  $all(".col-left").forEach(function (el) { el.classList.toggle("side-hidden", mode === "right"); });
+  $all(".col-right").forEach(function (el) { el.classList.toggle("side-hidden", mode === "left"); });
+  updateCaitStatus();
+}
+
+/* ============================================================
+   단계 이동
+   ============================================================ */
+let currentStep = 1;
+
+function showStep(n) {
+  currentStep = n;
+  for (let i = 1; i <= 4; i++) {
+    $("#step-" + i).classList.toggle("hidden", i !== n);
+  }
+  $all("#progress-bar li").forEach(function (li) {
+    const s = Number(li.dataset.step);
+    if (s === n) { li.setAttribute("aria-current", "step"); li.classList.remove("done"); }
+    else { li.removeAttribute("aria-current"); li.classList.toggle("done", s < n); }
+  });
+  setLiveMessage("");
+  if (n === 4) renderResults();  // 결과 화면 진입 시 항상 최신 응답으로 자동 재계산
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setLiveMessage(msg) {
+  $("#live-region").textContent = msg;
+}
+
+/* ============================================================
+   결과 렌더링
+   ============================================================ */
+function fmt1(n) { return n === null || n === undefined ? "—" : n.toFixed(1); }
+
+function gaugeHtml(value, max, opts) {
+  opts = opts || {};
+  const pct = Math.max(0, Math.min(100, (value / max) * 100));
+  let cut = "";
+  if (typeof opts.cutoff === "number") {
+    const cutPct = (opts.cutoff / max) * 100;
+    cut = '<div class="cut-line" style="left:' + cutPct.toFixed(2) + '%" aria-hidden="true"></div>' +
+      '<div class="cut-tag" style="left:' + cutPct.toFixed(2) + '%">기준 ' + opts.cutoff + "점</div>";
+  }
+  return '<div class="gauge"><div class="track">' +
+    '<div class="fill" style="width:' + pct.toFixed(2) + '%"></div>' + cut +
+    '<span class="value-tag">' + escapeHtml(opts.valueText || String(value)) + "</span>" +
+    '</div><div class="gauge-label"><span>' + (opts.minLabel || "0") + "</span><span>" +
+    (opts.maxLabel || String(max)) + "</span></div></div>";
+}
+
+function renderFaamResult() {
+  const body = $("#faam-result-body");
+  const v = validateFaam();
+  const res = v.result;
+
+  const subjRaw = $("#subjective-num").value.trim();
+  const subj = subjRaw === "" ? null : Math.max(0, Math.min(100, Number(subjRaw)));
+
+  if (!v.ok) {
+    let html = '<p class="err-msg" role="alert">' + escapeHtml(v.message) + "</p>";
+    html += '<p class="interp">현재 유효 응답: ' + res.validCount + "문항 · 해당 없음: " + res.naCount +
+      "문항 · 미응답: " + res.missingCount + "문항</p>";
+    if (subj !== null) {
+      html += '<p class="interp">주관적 일상생활 기능 수준: <b>' + subj + "%</b> (참고용, FAAM 점수와 별개)</p>";
+    }
+    body.innerHTML = html;
+    return { ok: false, res: res, subjective: subj };
+  }
+
+  const diff = subj === null ? null : Math.round(Math.abs(res.percent - subj) * 10) / 10;
+  let html = '<p class="big-score">FAAM-ADL ' + fmt1(res.percent) + "%</p>";
+  html += gaugeHtml(res.percent, 100, { valueText: fmt1(res.percent) + "%", minLabel: "0%", maxLabel: "100%" });
+  html += '<dl class="result-grid">' +
+    "<dt>원점수</dt><dd>" + res.raw + "점</dd>" +
+    "<dt>최고 가능 점수</dt><dd>" + res.maxPossible + "점</dd>" +
+    "<dt>유효 응답 문항 수</dt><dd>" + res.validCount + "문항</dd>" +
+    "<dt>해당 없음 문항 수</dt><dd>" + res.naCount + "문항</dd>" +
+    "<dt>FAAM-ADL 백분율</dt><dd>" + fmt1(res.percent) + "%</dd>" +
+    "<dt>기능제한 지수</dt><dd>" + fmt1(res.limitationIndex) + "%</dd>" +
+    "<dt>주관적 일상생활 기능 수준</dt><dd>" + (subj === null ? "미입력" : subj + "%") + "</dd>" +
+    "<dt>FAAM 산출점수와 주관적 기능 수준의 절대 차이</dt><dd>" + (diff === null ? "—" : fmt1(diff) + "%p") + "</dd>" +
+    "</dl>";
+  html += '<p class="interp">FAAM-ADL은 점수가 높을수록 기능이 양호합니다. 이 점수는 기능 수준을 나타내며, 단일 점수만으로 장애의 중증도나 의학적 진단을 확정할 수 없습니다.</p>';
+
+  const meds = $all('#med-list input[name="medication"]:checked').map(function (c) { return c.value; });
+  if (meds.length > 0) {
+    html += '<p class="footnote">약물 복용(참고, 점수 미반영): ' + escapeHtml(meds.join(", ")) + "</p>";
+  }
+  body.innerHTML = html;
+  return { ok: true, res: res, subjective: subj, subjDiff: diff };
+}
+
+function renderCaitCard(side, cutoffMode) {
+  const isLeft = side === "left";
+  const card = $(isLeft ? "#card-cait-left" : "#card-cait-right");
+  const body = $(isLeft ? "#cait-left-body" : "#cait-right-body");
+  const mode = getCaitMode();
+  const evaluated = mode === "both" || (isLeft ? mode === "left" : mode === "right");
+
+  if (!evaluated) {
+    card.classList.remove("hidden");
+    body.innerHTML = '<p class="interp"><span class="badge neutral">평가하지 않음</span> ' +
+      (isLeft ? "좌측" : "우측") + " 발목은 이번 평가에서 제외되었습니다.</p>";
+    return { evaluated: false, total: null };
+  }
+
+  card.classList.remove("hidden");
+  const v = validateCait(side);
+  if (!v.ok) {
+    body.innerHTML = '<p class="err-msg" role="alert">' + escapeHtml(v.message) + "</p>" +
+      '<p class="interp">미응답: ' + v.result.missingCount + "문항</p>";
+    return { evaluated: true, total: null, incomplete: true };
+  }
+
+  const total = v.result.total;
+  const it = interpretCait(total, cutoffMode);
+  const band = caitBandLabel(total);
+  const sideKo = isLeft ? "좌측" : "우측";
+  const badgeCls = it.screenPositive ? "warn" : "ok";
+  const badgeIcon = it.screenPositive ? "⚠" : "✓";
+
+  let html = '<p class="big-score">CAIT-K ' + total + "점 / " + CAIT_MAX_TOTAL + "점</p>";
+  html += gaugeHtml(total, CAIT_MAX_TOTAL, {
+    cutoff: it.cutoff, valueText: total + "점", minLabel: "0점(불안정성 큼)", maxLabel: "30점(안정)"
+  });
+  html += '<dl class="result-grid">' +
+    "<dt>총점</dt><dd>" + total + "점 / 30점</dd>" +
+    "<dt>적용 기준</dt><dd>" + it.modeName + ", CAIT-K ≤" + it.cutoff + "점</dd>" +
+    "<dt>선별결과</dt><dd><span class=\"badge " + badgeCls + "\">" + badgeIcon + " " + escapeHtml(it.text) + "</span></dd>" +
+    "<dt>참고용 점수 구간</dt><dd>" + escapeHtml(band) + "</dd>" +
+    "</dl>";
+  html += '<p class="interp">' + sideKo + " CAIT-K 점수는 " + total + "점으로 참고용 점수 구간상 ‘" + escapeHtml(band) +
+    "’에 해당합니다. 설문 결과만으로 만성 발목 불안정성을 확진할 수 없으며, 손상 병력과 임상검사를 함께 확인해야 합니다.</p>";
+  body.innerHTML = html;
+  return { evaluated: true, total: total, interp: it, band: band };
+}
+
+function renderCompare(leftInfo, rightInfo) {
+  const card = $("#card-compare");
+  const body = $("#compare-body");
+  const mode = getCaitMode();
+  if (mode !== "both") {
+    card.classList.remove("hidden");
+    body.innerHTML = '<p class="interp"><span class="badge neutral">해당 없음</span> 한쪽 발목만 평가하여 양측 비교를 제공하지 않습니다.</p>';
+    return { available: false };
+  }
+  if (leftInfo.total === null || rightInfo.total === null) {
+    body.innerHTML = '<p class="interp"><span class="badge neutral">산출 불가</span> 양측 점수가 모두 산출된 경우에만 비교가 제공됩니다.</p>';
+    return { available: false };
+  }
+  const cmp = compareAnkles(leftInfo.total, rightInfo.total);
+  let html = '<dl class="result-grid">' +
+    "<dt>좌측 CAIT-K 점수</dt><dd>" + cmp.left + "점</dd>" +
+    "<dt>우측 CAIT-K 점수</dt><dd>" + cmp.right + "점</dd>" +
+    "<dt>양측 점수 차이(절대값)</dt><dd>" + cmp.diff + "점</dd>" +
+    "<dt>상대적으로 불안정성이 큰 측(점수가 낮은 측)</dt><dd>" + (cmp.lower === null ? "동일" : cmp.lower) + "</dd>" +
+    "</dl>";
+  const lScreen = leftInfo.interp.screenPositive ? "가능성 있음" : "가능성 낮음";
+  const rScreen = rightInfo.interp.screenPositive ? "가능성 있음" : "가능성 낮음";
+  html += '<p class="interp">양측 선별결과 비교 — 좌측: ' + lScreen + " · 우측: " + rScreen + "</p>";
+  if (cmp.lower === null) {
+    html += '<p class="interp">좌·우 CAIT-K 점수가 동일합니다.</p>';
+  } else {
+    html += '<p class="interp">' + cmp.lower + " 발목의 점수가 더 낮아 상대적으로 주관적 불안정성이 큰 것으로 나타났습니다. 점수 차이 자체에 확립된 임상적 유의성 기준은 적용하지 않습니다.</p>";
+  }
+  body.innerHTML = html;
+  return cmp;
+}
+
+function renderBasicInfoLine() {
+  const id = $("#subj-id").value.trim() || "미입력";
+  const date = $("#eval-date").value || "미입력";
+  const ev = $("#evaluator").value.trim() || "미입력";
+  const g = $("#gender").value || "미입력";
+  const a = $("#age").value.trim() || "미입력";
+  const affEl = document.querySelector('input[name="affected"]:checked');
+  const aff = affEl ? affEl.value : "없음";
+  $("#result-basic-info").innerHTML =
+    "대상자: <b>" + escapeHtml(id) + "</b> · 평가일: <b>" + escapeHtml(date) + "</b> · 평가자: <b>" + escapeHtml(ev) +
+    "</b> · 성별: <b>" + escapeHtml(g) + "</b> · 연령: <b>" + escapeHtml(a) + "</b> · 주로 불편한 발목: <b>" + escapeHtml(aff) + "</b>";
+}
+
+function renderResults() {
+  const cutoffMode = getCutoffMode();
+  renderBasicInfoLine();
+  renderFaamResult();
+  const leftInfo = renderCaitCard("left", cutoffMode);
+  const rightInfo = renderCaitCard("right", cutoffMode);
+  renderCompare(leftInfo, rightInfo);
+  const cut = cutoffMode === "orig" ? CAIT_ORIGINAL_CUTOFF : CAIT_RECALIBRATED_CUTOFF;
+  const name = cutoffMode === "orig" ? "원 개발연구 기준" : "재보정 기준";
+  $("#print-cutoff-line").textContent = "적용한 CAIT-K 선별기준: " + name + " (CAIT-K ≤" + cut + "점)";
+}
+
+/* ============================================================
+   CSV 다운로드
+   ============================================================ */
+function csvEscape(v) {
+  const s = v === null || v === undefined ? "" : String(v);
+  if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+function exportCsv() {
+  const faamResponses = getFaamResponses();
+  const faamLabels = getFaamResponseLabels();
+  const faam = calculateFaam(faamResponses);
+  const cutoffMode = getCutoffMode();
+  const cutName = (cutoffMode === "orig" ? "원 개발연구 기준(≤27점)" : "재보정 기준(≤25점)");
+  const mode = getCaitMode();
+
+  const subjRaw = $("#subjective-num").value.trim();
+  const subj = subjRaw === "" ? "" : subjRaw;
+
+  const meds = $all('#med-list input[name="medication"]:checked').map(function (c) { return c.value; }).join("; ");
+
+  const header = ["대상자ID", "평가일", "평가자", "성별", "연령", "주로_불편한_발목"];
+  const affEl = document.querySelector('input[name="affected"]:checked');
+  const row = [
+    $("#subj-id").value.trim(),
+    $("#eval-date").value,
+    $("#evaluator").value.trim(),
+    $("#gender").value,
+    $("#age").value.trim(),
+    affEl ? affEl.value : ""
+  ];
+
+  faamItems.forEach(function (it, i) {
+    header.push("FAAM" + it.id + "_응답");
+    row.push(faamLabels[i]);
+  });
+  faamItems.forEach(function (it, i) {
+    header.push("FAAM" + it.id + "_점수");
+    const r = faamResponses[i];
+    row.push(typeof r === "number" ? r : "");
+  });
+  faamItems.forEach(function (it, i) {
+    header.push("FAAM" + it.id + "_해당없음여부");
+    row.push(faamResponses[i] === "na" ? "예" : (faamResponses[i] === null ? "미응답" : "아니오"));
+  });
+
+  header.push("FAAM_유효응답수", "FAAM_원점수", "FAAM_최고가능점수", "FAAM_백분율", "기능제한지수", "주관적_일상생활_기능수준", "약물복용정보");
+  row.push(
+    faam.validCount,
+    faam.valid ? faam.raw : "",
+    faam.valid ? faam.maxPossible : "",
+    faam.valid ? fmt1(faam.percent) : "산출불가(유효응답 " + faam.validCount + "문항)",
+    faam.valid ? fmt1(faam.limitationIndex) : "",
+    subj,
+    meds
+  );
+
+  ["left", "right"].forEach(function (side) {
+    const sideKo = side === "left" ? "좌측" : "우측";
+    const evaluated = mode === "both" || (side === "left" ? mode === "left" : mode === "right");
+    const labels = getCaitResponseLabels(side);
+    const scores = getCaitScores(side);
+    const res = calculateCait(scores);
+    caitItems.forEach(function (it, i) {
+      header.push(sideKo + "_CAIT" + it.id + "_응답");
+      row.push(evaluated ? labels[i] : "");
+    });
+    caitItems.forEach(function (it, i) {
+      header.push(sideKo + "_CAIT" + it.id + "_점수");
+      row.push(evaluated && scores[i] !== null ? scores[i] : "");
+    });
+    header.push(sideKo + "_CAIT_총점", sideKo + "_CAIT_해석");
+    if (!evaluated) {
+      row.push("평가안함", "평가안함");
+    } else if (!res.valid) {
+      row.push("산출불가(미응답 " + res.missingCount + "문항)", "산출불가");
+    } else {
+      const it2 = interpretCait(res.total, cutoffMode);
+      row.push(res.total, it2.text + " / 참고용 구간: " + caitBandLabel(res.total));
+    }
+  });
+
+  const lRes = calculateCait(getCaitScores("left"));
+  const rRes = calculateCait(getCaitScores("right"));
+  header.push("좌우_점수차이", "상대적으로_점수가_낮은_측", "적용_CAIT_선별기준");
+  if (mode === "both" && lRes.valid && rRes.valid) {
+    const cmp = compareAnkles(lRes.total, rRes.total);
+    row.push(cmp.diff, cmp.lower === null ? "동일" : cmp.lower, cutName);
+  } else {
+    row.push("", "", cutName);
+  }
+
+  const csv = "\uFEFF" + header.map(csvEscape).join(",") + "\r\n" + row.map(csvEscape).join(",") + "\r\n";
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+
+  const idPart = $("#subj-id").value.trim().replace(/[\\/:*?"<>|\s]+/g, "_");
+  const datePart = $("#eval-date").value || new Date().toISOString().slice(0, 10);
+  const fname = idPart ? "FAAM_CAIT_" + idPart + "_" + datePart + ".csv" : "FAAM_CAIT_" + datePart + ".csv";
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+
+/* ============================================================
+   초기화 / 인쇄
+   ============================================================ */
+function resetForm() {
+  if (!window.confirm("입력한 모든 응답을 삭제하시겠습니까?")) return;
+  $all('input[type="radio"], input[type="checkbox"]').forEach(function (el) { el.checked = false; });
+  $all('input[type="text"], input[type="number"]').forEach(function (el) { el.value = ""; });
+  $("#gender").value = "";
+  $("#subjective-range").value = 100;
+  const noneAff = document.querySelector('input[name="affected"][value="없음"]');
+  if (noneAff) noneAff.checked = true;
+  const modeBoth = document.querySelector('input[name="cait-mode"][value="both"]');
+  if (modeBoth) modeBoth.checked = true;
+  const cutRecal = document.querySelector('input[name="cutoff-mode"][value="recal"]');
+  if (cutRecal) cutRecal.checked = true;
+  setToday();
+  updateFaamStatus();
+  applyCaitMode();
+  showStep(1);
+  setLiveMessage("모든 응답이 초기화되었습니다.");
+  $("#live-region").style.color = "var(--ok)";
+  setTimeout(function () { $("#live-region").style.color = ""; setLiveMessage(""); }, 2500);
+}
+
+function printReport() {
+  window.print();
+}
+
+function setToday() {
+  const d = new Date();
+  const s = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  $("#eval-date").value = s;
+}
+
+/* ============================================================
+   콘솔용 내부 테스트 (브라우저 콘솔에서 runTests() 실행)
+   ============================================================ */
+function runTests() {
+  const results = [];
+  function check(name, cond, detail) {
+    results.push({ name: name, pass: !!cond, detail: detail || "" });
+  }
+  // 테스트 1: FAAM 21문항 모두 4점
+  let r = calculateFaam(new Array(21).fill(4));
+  check("T1 FAAM 전항목 4점", r.raw === 84 && r.maxPossible === 84 && r.percent === 100.0, JSON.stringify(r));
+  // 테스트 2: 20문항 4점 + 1문항 해당없음
+  r = calculateFaam(new Array(20).fill(4).concat(["na"]));
+  check("T2 20문항+NA 1", r.raw === 80 && r.maxPossible === 80 && r.percent === 100.0, JSON.stringify(r));
+  // 테스트 3: 19문항 4점 + 2문항 해당없음
+  r = calculateFaam(new Array(19).fill(4).concat(["na", "na"]));
+  check("T3 19문항+NA 2", r.raw === 76 && r.maxPossible === 76 && r.percent === 100.0, JSON.stringify(r));
+  // 테스트 4: 18문항만 유효
+  r = calculateFaam(new Array(18).fill(4).concat([null, null, "na"]));
+  check("T4 유효 18문항 → 산출 안 함", r.valid === false && r.percent === null, JSON.stringify(r));
+  // 테스트 5: 전항목 0점
+  r = calculateFaam(new Array(21).fill(0));
+  check("T5 전항목 0점", r.raw === 0 && r.maxPossible === 84 && r.percent === 0.0, JSON.stringify(r));
+  // 테스트 6: CAIT 최고점
+  let c = calculateCait(caitItems.map(function (it) { return it.max; }));
+  check("T6 CAIT 최고점 30", c.valid && c.total === 30, JSON.stringify(c));
+  // 테스트 7: CAIT 최저점
+  c = calculateCait(new Array(9).fill(0));
+  check("T7 CAIT 최저점 0", c.valid && c.total === 0, JSON.stringify(c));
+  // 테스트 8: 8·9번 '접질린 적 없다' = 3점
+  const q8 = caitItems[7].options.find(function (o) { return o.label === "발목을 접질린 적이 없다"; });
+  const q9 = caitItems[8].options.find(function (o) { return o.label === "발목을 접질린 적이 없다"; });
+  check("T8 접질린 적 없다 = 3점", q8.score === 3 && q9.score === 3);
+  // 테스트 9–10: 재보정 기준
+  check("T9 재보정 25점 → 가능성 있음", interpretCait(25, "recal").screenPositive === true);
+  check("T10 재보정 26점 → 가능성 낮음", interpretCait(26, "recal").screenPositive === false);
+  // 테스트 11–12: 원 기준
+  check("T11 원기준 27점 → 가능성 있음", interpretCait(27, "orig").screenPositive === true);
+  check("T12 원기준 28점 → 가능성 낮음", interpretCait(28, "orig").screenPositive === false);
+  // 테스트 13: 양측 비교
+  const cmp = compareAnkles(28, 22);
+  check("T13 좌28 우22 → 차이6, 낮은측 우측", cmp.diff === 6 && cmp.lower === "우측", JSON.stringify(cmp));
+  // 추가: 동일 점수
+  check("T14 좌우 동일 → lower null", compareAnkles(25, 25).lower === null);
+  // 추가: 미응답 CAIT
+  check("T15 CAIT 미응답 → 산출 안 함", calculateCait([3, 3, 3, 3, 2, 3, 4, 3, null]).valid === false);
+
+  const failed = results.filter(function (x) { return !x.pass; });
+  results.forEach(function (x) {
+    console.log((x.pass ? "✅ PASS" : "❌ FAIL") + "  " + x.name + (x.pass ? "" : "  → " + x.detail));
+  });
+  console.log(failed.length === 0 ? "모든 테스트 통과 (" + results.length + "건)" : failed.length + "건 실패");
+  return failed.length === 0;
+}
+
+/* ============================================================
+   초기화 (DOM)
+   ============================================================ */
+function init() {
+  setToday();
+  renderFaamItems();
+  renderMedications();
+  renderCaitItems();
+  updateFaamStatus();
+  applyCaitMode();
+
+  // 단계 이동 버튼
+  $all("button[data-goto]").forEach(function (b) {
+    b.addEventListener("click", function () { showStep(Number(b.dataset.goto)); });
+  });
+
+  // 점수 계산
+  $("#btn-calc").addEventListener("click", function () {
+    showStep(4);
+  });
+
+  // 결과 화면 버튼
+  $("#btn-edit").addEventListener("click", function () { showStep(2); });
+  $("#btn-print").addEventListener("click", printReport);
+  $("#btn-csv").addEventListener("click", exportCsv);
+  $("#btn-reset").addEventListener("click", resetForm);
+
+  // CAIT 평가 발목 선택
+  $all('input[name="cait-mode"]').forEach(function (rb) {
+    rb.addEventListener("change", applyCaitMode);
+  });
+
+  // 선별기준 변경 → 즉시 갱신
+  $all('input[name="cutoff-mode"]').forEach(function (rb) {
+    rb.addEventListener("change", renderResults);
+  });
+
+  // 주관적 기능 수준: 슬라이더 ↔ 숫자 동기화 (숫자칸 비면 미입력)
+  const rng = $("#subjective-range");
+  const num = $("#subjective-num");
+  rng.addEventListener("input", function () { num.value = rng.value; });
+  num.addEventListener("input", function () {
+    if (num.value.trim() === "") return;
+    let v = Number(num.value);
+    if (isNaN(v)) return;
+    v = Math.max(0, Math.min(100, v));
+    rng.value = v;
+  });
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", init);
+}
+</script>
+</body>
+</html>
